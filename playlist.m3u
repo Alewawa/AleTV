@@ -1,16 +1,18 @@
 #EXTM3U
 #EXTINF:-1 tvg-id="AmericaTelevision.pe@SD" group-title="TV Peru",America Television
+#ALETV-ALT-URL:http://190.93.224.42/AMERICA-TV/index.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/america.stream/playlist.m3u8
-http://190.93.224.42/AMERICA-TV/index.m3u8
+http://38.250.174.39:8199/play/a017/index.m3u8
 #EXTINF:-1 tvg-id="Latina.pe@SD" group-title="TV Peru",Latina
 #ALETV-ALT-URL:http://190.93.224.42/LATINA/index.m3u8
 #ALETV-ALT-URL:https://cablered.iptvperu.tv:1936/cablered/latina_new/playlist.m3u8
 https://redirector.rudo.video/hls-video/567ffde3fa319fadf3419efda25619456231dfea/latina/latina.smil/playlist.m3u8
 #EXTINF:-1 tvg-id="ATV.pe@SD" group-title="TV Peru",ATV
+#ALETV-ALT-URL:http://190.93.224.42/ATV/index.m3u8
 #ALETV-ALT-URL:http://187.102.210.46/ATV/index.m3u8
-http://190.93.224.42/ATV/index.m3u8
+http://38.250.174.39:8199/play/a03x/index.m3u8
 #EXTINF:-1 tvg-id="PanamericanaTV.pe@SD" group-title="TV Peru",Panamericana TV
-#ALETV-ALT-URL:http://45.171.108.253:8888/PANAMERICANA/index.m3u8
+#ALETV-ALT-URL:http://38.250.174.39:8199/play/a03w/index.m3u8
 #ALETV-ALT-URL:http://190.93.224.42/PANAMERICANA/index.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/panamericana.stream/playlist.m3u8
 http://181.224.200.5:2277/play/kkio/index.m3u8
@@ -36,9 +38,9 @@ http://38.250.174.39:8199/play/a03o/index.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/atvplus.stream/playlist.m3u8
 http://190.93.224.42/ATV-PLUS/index.m3u8
 #EXTINF:-1 tvg-id="GlobalTV.pe@SD" group-title="TV Peru",Global TV
+#ALETV-ALT-URL:http://38.250.174.39:8199/play/a03z/index.m3u8
 #ALETV-ALT-URL:http://190.93.224.42/GLOBAL/index.m3u8
 #ALETV-ALT-URL:https://cablered.iptvperu.tv:1936/cablered/global.stream/playlist.m3u8
-#ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/global.stream/playlist.m3u8
 https://live-evg7.tv360.bitel.com.pe/bitel/global_abr/playlist.m3u8
 #EXTINF:-1 tvg-id="LaTele.pe@SD" group-title="TV Peru",La Tele
 #ALETV-ALT-URL:https://cablered.iptvperu.tv:1936/cablered/la_tele.stream/playlist.m3u8
