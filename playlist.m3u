@@ -49,9 +49,9 @@ http://190.93.224.42/LA-TELE/index.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/tvperunoticias.stream/playlist.m3u8
 http://190.93.224.42/TV-PERU-NOTICIAS/index.m3u8
 #EXTINF:-1 tvg-id="CanalIPe.pe@SD" group-title="TV Peru",Canal IPe
-#ALETV-ALT-URL:http://190.93.224.42/IPE/index.m3u8
 #ALETV-ALT-URL:https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/ipe.stream/playlist.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/ipemovil/playlist.m3u8
+#ALETV-ALT-URL:http://190.93.224.42/IPE/index.m3u8
 http://187.102.210.46/IPE/index.m3u8
 #EXTINF:-1 tvg-id="LatinaNoticias247.pe@SD" group-title="TV Peru",Latina Noticias 24/7
 #ALETV-ALT-URL:https://redirector.rudo.video/hls-video/567ffde3fa319fadf3419efda25619456231dfea/latinanoticias/latinanoticias.smil/playlist.m3u8
@@ -168,6 +168,8 @@ https://tvturf4.janus.cl/playlist/stream.m3u8?d=w&id=
 https://5ca3e84a76d30.streamlock.net/tv43gto/tv43gto.smil/.m3u8
 #EXTINF:-1 tvg-id="TVMaticFight.br@SD" tvg-logo="https://i.imgur.com/l5PBcKN.png" group-title="Deportes Latinoamerica",TVMatic Fight
 http://cdn.tvmatic.net/fight.m3u8
+#EXTINF:-1 tvg-id="VTVPlus.uy@SD" tvg-logo="https://i.imgur.com/nlHDv90.png" group-title="Deportes Latinoamerica",VTV Plus
+http://186.33.57.100:8000/play/a1st/index.m3u8
 #EXTINF:-1 tvg-id="WinPlusFutbol.co@SD" tvg-logo="https://i.imgur.com/0UN87vB.png" group-title="Deportes Latinoamerica",Win+ Futbol
 http://190.61.42.218:9000/play/a01s/index.m3u8
 #EXTINF:-1 tvg-id="RealMadridTV.es@SD" tvg-logo="https://i.imgur.com/5pMo7dL.png" http-user-agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36" group-title="Deportes Espana",Real Madrid TV
