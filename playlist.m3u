@@ -26,7 +26,6 @@ http://190.93.224.42/TV-PERU/index.m3u8
 http://186.33.57.100:8000/play/a2hh/index.m3u8
 #EXTINF:-1 tvg-id="L1Max.pe@SD" group-title="Deportes Peru",L1 Max
 #ALETV-ALT-URL:http://190.93.224.42/LIGA-1-MAX/index.m3u8
-#ALETV-ALT-URL:https://cablered.iptvperu.tv:1936/cablered/liga1max.stream/playlist.m3u8
 http://186.33.57.100:8000/play/a2lc/index.m3u8
 #EXTINF:-1 tvg-id="MovistarDeportes.pe@SD" group-title="Deportes Peru",Movistar Deportes
 #ALETV-ALT-URL:http://195.178.110.110/movistar/index.m3u8
@@ -49,10 +48,10 @@ http://190.93.224.42/LA-TELE/index.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/tvperunoticias.stream/playlist.m3u8
 http://190.93.224.42/TV-PERU-NOTICIAS/index.m3u8
 #EXTINF:-1 tvg-id="CanalIPe.pe@SD" group-title="TV Peru",Canal IPe
-#ALETV-ALT-URL:http://190.93.224.42/IPE/index.m3u8
 #ALETV-ALT-URL:https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/ipe.stream/playlist.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/ipemovil/playlist.m3u8
-http://187.102.210.46/IPE/index.m3u8
+#ALETV-ALT-URL:http://187.102.210.46/IPE/index.m3u8
+http://190.93.224.42/IPE/index.m3u8
 #EXTINF:-1 tvg-id="LatinaNoticias247.pe@SD" group-title="TV Peru",Latina Noticias 24/7
 #ALETV-ALT-URL:https://redirector.rudo.video/hls-video/567ffde3fa319fadf3419efda25619456231dfea/latinanoticias/latinanoticias.smil/playlist.m3u8
 https://dai.google.com/linear/hls/event/oYQGDqEGTmGdHE_fz9oLlg/master.m3u8
@@ -82,10 +81,13 @@ http://138.121.15.230:9002/WIN-SPORT/index.m3u8
 #EXTINF:-1 tvg-id="TyCSportsUSA.ar@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TyC_Sports_logo.svg/960px-TyC_Sports_logo.svg.png" group-title="Deportes Latinoamerica",TyC Sports USA
 http://45.170.130.224:8000/play/a020/index.m3u8
 #EXTINF:-1 tvg-id="ESPN3.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/ESPN3_Logo.png/960px-ESPN3_Logo.png" group-title="Deportes Latinoamerica",ESPN 3
+#ALETV-ALT-URL:https://streaming.sattvgo.com.br/ESPN3_HD/playlist.m3u8
 http://190.83.2.182:8090/ESPN3/index.m3u8
 #EXTINF:-1 tvg-id="ESPN4.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/ESPN_4_logo.svg/960px-ESPN_4_logo.svg.png" group-title="Deportes Latinoamerica",ESPN 4
+#ALETV-ALT-URL:https://streaming.sattvgo.com.br/ESPN4_HD/playlist.m3u8
 http://181.78.197.59:8000/play/a07n/index.m3u8
 #EXTINF:-1 tvg-id="ESPN.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/960px-ESPN_wordmark.svg.png" group-title="Deportes Latinoamerica",ESPN (Brazil)
+#ALETV-ALT-URL:https://streaming.sattvgo.com.br/ESPN_HD/playlist.m3u8
 http://181.78.197.59:8000/play/a07z/index.m3u8
 #EXTINF:-1 tvg-id="ESPNPremium.ar@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/ESPN_Premium_logo.svg/960px-ESPN_Premium_logo.svg.png" group-title="Deportes Latinoamerica",ESPN Premium HD
 #ALETV-ALT-URL:http://45.134.141.161:2200/ARG/ESPN_Premium_Argentina_HD/tracks-v1a1/mono.m3u8
@@ -176,6 +178,7 @@ http://190.61.42.218:9000/play/a01s/index.m3u8
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
 http://90.163.85.113:8093/stream/26/index.m3u8
 #EXTINF:-1 tvg-id="RealMadridTVEnglish.es@SD" tvg-logo="https://i.imgur.com/5pMo7dL.png" group-title="Deportes Espana",Real Madrid TV English
+#ALETV-ALT-URL:https://rmtv.akamaized.net/hls/live/2043154/rmtv-en-web/master.m3u8
 http://88.212.15.50/live/real_madrid_tv/index.m3u8
 #EXTINF:-1 tvg-id="VinxTV.es@SD" tvg-logo="https://i.imgur.com/6EGV2eo.png" group-title="Deportes Espana",Vinx TV
 https://live.enfoque.media:5443/live/streams/vinxtv.m3u8
