@@ -1,8 +1,8 @@
 #EXTM3U
 #EXTINF:-1 tvg-id="AmericaTelevision.pe@SD" group-title="TV Peru",America Television
-#ALETV-ALT-URL:http://200.50.155.180:8010/play/PERU01/index.m3u8
 #ALETV-ALT-URL:http://190.93.224.42/AMERICA-TV/index.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/america.stream/playlist.m3u8
+#ALETV-ALT-URL:http://200.50.155.180:8010/play/PERU01/index.m3u8
 http://38.250.174.39:8199/play/a017/index.m3u8
 #EXTINF:-1 tvg-id="Latina.pe@SD" group-title="TV Peru",Latina
 #ALETV-ALT-URL:http://190.93.224.42/LATINA/index.m3u8
@@ -13,14 +13,14 @@ https://redirector.rudo.video/hls-video/567ffde3fa319fadf3419efda25619456231dfea
 #ALETV-ALT-URL:http://187.102.210.46/ATV/index.m3u8
 http://38.250.174.39:8199/play/a03x/index.m3u8
 #EXTINF:-1 tvg-id="PanamericanaTV.pe@SD" group-title="TV Peru",Panamericana TV
-#ALETV-ALT-URL:http://38.250.174.39:8199/play/a03w/index.m3u8
+#ALETV-ALT-URL:http://181.224.200.5:2277/play/kkio/index.m3u8
 #ALETV-ALT-URL:http://190.93.224.42/PANAMERICANA/index.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/panamericana.stream/playlist.m3u8
-http://181.224.200.5:2277/play/kkio/index.m3u8
+http://38.250.174.39:8199/play/a03w/index.m3u8
 #EXTINF:-1 tvg-id="TVPeru.pe@SD" group-title="TV Peru",TV Peru
 #ALETV-ALT-URL:https://cdnhd3.iblups.net/hls/2ee85c7a0aff45d4b0f05552d81cadb07.m3u8
-#ALETV-ALT-URL:http://181.224.200.5:2277/play/a0dx/index.m3u8
 #ALETV-ALT-URL:http://38.250.174.39:8199/play/a03n/index.m3u8
+#ALETV-ALT-URL:http://181.224.200.5:2277/play/a0dx/index.m3u8
 http://190.93.224.42/TV-PERU/index.m3u8
 #EXTINF:-1 tvg-id="L1.pe@SD" group-title="Deportes Peru",L1
 #ALETV-ALT-URL:http://45.4.1.201:8000/play/a1ai/index.m3u8
@@ -40,7 +40,7 @@ http://190.93.224.42/ATV-PLUS/index.m3u8
 #EXTINF:-1 tvg-id="GlobalTV.pe@SD" group-title="TV Peru",Global TV
 #ALETV-ALT-URL:http://38.250.174.39:8199/play/a03z/index.m3u8
 #ALETV-ALT-URL:http://190.93.224.42/GLOBAL/index.m3u8
-#ALETV-ALT-URL:http://187.102.210.46/GLOBAL/index.m3u8
+#ALETV-ALT-URL:https://cablered.iptvperu.tv:1936/cablered/global.stream/playlist.m3u8
 https://live-evg7.tv360.bitel.com.pe/bitel/global_abr/playlist.m3u8
 #EXTINF:-1 tvg-id="LaTele.pe@SD" group-title="TV Peru",La Tele
 #ALETV-ALT-URL:https://cablered.iptvperu.tv:1936/cablered/la_tele.stream/playlist.m3u8
@@ -49,10 +49,10 @@ http://190.93.224.42/LA-TELE/index.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/tvperunoticias.stream/playlist.m3u8
 http://190.93.224.42/TV-PERU-NOTICIAS/index.m3u8
 #EXTINF:-1 tvg-id="CanalIPe.pe@SD" group-title="TV Peru",Canal IPe
-#ALETV-ALT-URL:http://190.93.224.42/IPE/index.m3u8
 #ALETV-ALT-URL:https://bantel-cdn1.iptvperu.tv:1936/btnscrtn/ipe.stream/playlist.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/ipemovil/playlist.m3u8
-http://187.102.210.46/IPE/index.m3u8
+#ALETV-ALT-URL:http://187.102.210.46/IPE/index.m3u8
+http://190.93.224.42/IPE/index.m3u8
 #EXTINF:-1 tvg-id="LatinaNoticias247.pe@SD" group-title="TV Peru",Latina Noticias 24/7
 #ALETV-ALT-URL:https://redirector.rudo.video/hls-video/567ffde3fa319fadf3419efda25619456231dfea/latinanoticias/latinanoticias.smil/playlist.m3u8
 https://dai.google.com/linear/hls/event/oYQGDqEGTmGdHE_fz9oLlg/master.m3u8
@@ -104,7 +104,7 @@ http://186.33.57.100:8000/play/a2o3/index.m3u8
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 11.O; Win64; x64) AppleWebKit/537.36 (KHTML, like Geck0) Chrome/102.0.0.0 Safari/537.37
 https://stmv7.voxtvhd.com.br/xxvideo/xxvideo/playlist.m3u8
 #EXTINF:-1 tvg-id="TigoSports.bo@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Tigo_Sports_2025.png/960px-Tigo_Sports_2025.png" group-title="Deportes Latinoamerica",Tigo Sports (Bolivia)
-http://186.33.57.100:8000/play/a27r/index.m3u8
+http://186.33.57.100:8000/play/a1az/index.m3u8
 #EXTINF:-1 tvg-id="TigoSports.hn@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Tigo_Sports_2025.png/960px-Tigo_Sports_2025.png" group-title="Deportes Latinoamerica",Tigo Sports (Honduras)
 http://186.33.57.100:8000/play/a2r7/index.m3u8
 #EXTINF:-1 tvg-id="SporTV2.br@SD" tvg-logo="https://i.imgur.com/pBiUnb2.png" group-title="Deportes Latinoamerica",SporTV 2
