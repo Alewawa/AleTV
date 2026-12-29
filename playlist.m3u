@@ -1,8 +1,8 @@
 #EXTM3U
 #EXTINF:-1 tvg-id="AmericaTelevision.pe@SD" group-title="TV Peru",America Television
-#ALETV-ALT-URL:http://190.93.224.42/AMERICA-TV/index.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/america.stream/playlist.m3u8
 #ALETV-ALT-URL:http://200.50.155.180:8010/play/PERU01/index.m3u8
+#ALETV-ALT-URL:http://190.93.224.42/AMERICA-TV/index.m3u8
 http://38.250.174.39:8199/play/a017/index.m3u8
 #EXTINF:-1 tvg-id="Latina.pe@SD" group-title="TV Peru",Latina
 #ALETV-ALT-URL:http://190.93.224.42/LATINA/index.m3u8
@@ -18,10 +18,10 @@ http://38.250.174.39:8199/play/a03x/index.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/panamericana.stream/playlist.m3u8
 http://38.250.174.39:8199/play/a03w/index.m3u8
 #EXTINF:-1 tvg-id="TVPeru.pe@SD" group-title="TV Peru",TV Peru
-#ALETV-ALT-URL:https://cdnhd3.iblups.net/hls/2ee85c7a0aff45d4b0f05552d81cadb07.m3u8
 #ALETV-ALT-URL:http://38.250.174.39:8199/play/a03n/index.m3u8
 #ALETV-ALT-URL:http://181.224.200.5:2277/play/a0dx/index.m3u8
-http://190.93.224.42/TV-PERU/index.m3u8
+#ALETV-ALT-URL:http://190.93.224.42/VIVA-TV/index.m3u8
+https://cdnhd3.iblups.net/hls/2ee85c7a0aff45d4b0f05552d81cadb07.m3u8
 #EXTINF:-1 tvg-id="L1.pe@SD" group-title="Deportes Peru",L1
 #ALETV-ALT-URL:http://45.4.1.201:8000/play/a1ai/index.m3u8
 http://186.33.57.100:8000/play/a2hh/index.m3u8
