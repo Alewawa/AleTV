@@ -21,8 +21,8 @@ public final class PlaylistRepository {
     private static final String CACHE_FILE = "playlist_cache.m3u";
 
     private static final String[] SOURCES = new String[] {
-            "https://alewawa.github.io/AleTV/playlist.m3u",
             "https://raw.githubusercontent.com/Alewawa/AleTV/main/playlist.m3u",
+            "https://alewawa.github.io/AleTV/playlist.m3u",
             "https://cdn.jsdelivr.net/gh/Alewawa/AleTV@main/playlist.m3u"
     };
 
