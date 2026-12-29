@@ -17,6 +17,7 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import org.videolan.libvlc.LibVLC;
 import org.videolan.libvlc.Media;
+import org.videolan.libvlc.interfaces.IMedia;
 import org.videolan.libvlc.MediaPlayer;
 import org.videolan.libvlc.util.VLCVideoLayout;
 
@@ -57,6 +58,7 @@ public final class PlayerActivity extends Activity {
     private boolean videoStarted;
     private long lastPosition;
     private long lastProgress;
+    private int lastPictures;
     private static final long TIMEOUT_MS = 15000;
     private final Runnable watchPlayback = this::checkPlayback;
     private int sourceIndex = 0;
@@ -272,8 +274,26 @@ public final class PlayerActivity extends Activity {
         long position = player != null ? player.getCurrentPosition() : vlcPlayer.getTime();
         boolean audio = player != null ? player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_AUDIO)
                 : vlcPlayer.getAudioTrack() >= 0;
+        // Algunas emisiones en directo carecen de reloj estable.
+        boolean picturesAdvanced = false;
+        if (vlcPlayer != null) {
+            IMedia media = vlcPlayer.getMedia();
+            if (media != null) {
+                try {
+                    IMedia.Stats stats = media.getStats();
+                    if (stats != null) {
+                        picturesAdvanced = stats.displayedPictures > lastPictures;
+                        lastPictures = stats.displayedPictures;
+                        if (picturesAdvanced) videoStarted = true;
+                        audio = audio || stats.playedAbuffers > 0;
+                    }
+                } finally {
+                    media.release();
+                }
+            }
+        }
         boolean paused = player != null && !player.getPlayWhenReady();
-        if (paused || (videoStarted && audio && position > 0 && position != lastPosition)) {
+        if (paused || (videoStarted && audio && (picturesAdvanced || (position > 0 && position != lastPosition)))) {
             lastProgress = now;
         }
         lastPosition = position;
@@ -329,6 +349,7 @@ public final class PlayerActivity extends Activity {
         vlcView.setVisibility(useVlc ? View.VISIBLE : View.GONE);
         videoStarted = false;
         lastPosition = -1;
+        lastPictures = 0;
         lastProgress = android.os.SystemClock.elapsedRealtime();
         handler.postDelayed(watchPlayback, 1000);
         if (useVlc) {
