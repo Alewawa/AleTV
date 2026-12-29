@@ -1,8 +1,8 @@
 #EXTM3U
 #EXTINF:-1 tvg-id="AmericaTelevision.pe@SD" group-title="TV Peru",America Television
+#ALETV-ALT-URL:http://190.93.224.42/AMERICA-TV/index.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/america.stream/playlist.m3u8
 #ALETV-ALT-URL:http://200.50.155.180:8010/play/PERU01/index.m3u8
-#ALETV-ALT-URL:http://190.93.224.42/AMERICA-TV/index.m3u8
 http://38.250.174.39:8199/play/a017/index.m3u8
 #EXTINF:-1 tvg-id="Latina.pe@SD" group-title="TV Peru",Latina
 #ALETV-ALT-URL:http://190.93.224.42/LATINA/index.m3u8
@@ -18,9 +18,9 @@ http://38.250.174.39:8199/play/a03x/index.m3u8
 #ALETV-ALT-URL:http://bantel-cdn1.iptvperu.tv:1935/btnscrtn/panamericana.stream/playlist.m3u8
 http://38.250.174.39:8199/play/a03w/index.m3u8
 #EXTINF:-1 tvg-id="TVPeru.pe@SD" group-title="TV Peru",TV Peru
+#ALETV-ALT-URL:http://190.93.224.42/TV-PERU/index.m3u8
 #ALETV-ALT-URL:http://38.250.174.39:8199/play/a03n/index.m3u8
 #ALETV-ALT-URL:http://181.224.200.5:2277/play/a0dx/index.m3u8
-#ALETV-ALT-URL:http://190.93.224.42/VIVA-TV/index.m3u8
 https://cdnhd3.iblups.net/hls/2ee85c7a0aff45d4b0f05552d81cadb07.m3u8
 #EXTINF:-1 tvg-id="L1.pe@SD" group-title="Deportes Peru",L1
 #ALETV-ALT-URL:http://45.4.1.201:8000/play/a1ai/index.m3u8
@@ -81,22 +81,27 @@ http://138.121.15.230:9002/WIN-SPORT/index.m3u8
 #EXTINF:-1 tvg-id="TyCSportsUSA.ar@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TyC_Sports_logo.svg/960px-TyC_Sports_logo.svg.png" group-title="Deportes Latinoamerica",TyC Sports USA
 http://45.170.130.224:8000/play/a020/index.m3u8
 #EXTINF:-1 tvg-id="ESPN3.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/ESPN3_Logo.png/960px-ESPN3_Logo.png" group-title="Deportes Latinoamerica",ESPN 3
+#ALETV-ALT-URL:http://181.78.197.59:8000/play/a081/index.m3u8
 http://190.83.2.182:8090/ESPN3/index.m3u8
 #EXTINF:-1 tvg-id="ESPN4.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/ESPN_4_logo.svg/960px-ESPN_4_logo.svg.png" group-title="Deportes Latinoamerica",ESPN 4
 http://181.78.197.59:8000/play/a07n/index.m3u8
 #EXTINF:-1 tvg-id="ESPN.br@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/960px-ESPN_wordmark.svg.png" group-title="Deportes Latinoamerica",ESPN (Brazil)
+#ALETV-ALT-URL:http://190.83.2.182:8090/ESPN/index.m3u8
 http://181.78.197.59:8000/play/a07z/index.m3u8
 #EXTINF:-1 tvg-id="ESPNPremium.ar@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/ESPN_Premium_logo.svg/960px-ESPN_Premium_logo.svg.png" group-title="Deportes Latinoamerica",ESPN Premium HD
 http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/116.m3u8
 #EXTINF:-1 tvg-id="TNTSports.cl@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/TNT_Sports_2021_logo.svg/960px-TNT_Sports_2021_logo.svg.png" group-title="Deportes Latinoamerica",TNT Sports
+#ALETV-ALT-URL:http://209.45.101.130:8040/play/a03s/index.m3u8
 http://205.235.6.29:8000/play/a0xa/index.m3u8
 #EXTINF:-1 tvg-id="TNTSportsPremium.cl@HD" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/TNT_Sports_Premium_%28Argentina%29.png/960px-TNT_Sports_Premium_%28Argentina%29.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail" group-title="Deportes Latinoamerica",TNT Sports Premium HD
+#ALETV-ALT-URL:https://play-fulltv.com.ar/playtvpre/tntsportschile.m3u8
 #ALETV-ALT-URL:http://181.78.79.131:8000/play/a0q9
 https://streaming.onnethn.com/TNT_SPORTS/index.m3u8
 #EXTINF:-1 tvg-id="FoxSports.ar@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/FOX_Sports_logo.svg/960px-FOX_Sports_logo.svg.png" group-title="Deportes Latinoamerica",Fox Sports HD
 http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/1552.m3u8
 #EXTINF:-1 tvg-id="BandSports.br@SD" tvg-logo="https://i.imgur.com/EuPvzJe.png" group-title="Deportes Latinoamerica",Band Sports
-https://cdn-5.nxplay.com.br/BAND_SPORTS/index.m3u8
+#ALETV-ALT-URL:https://cdn-5.nxplay.com.br/BAND_SPORTS/index.m3u8
+http://170.83.16.50/BAND_SPORTS/index.m3u8
 #EXTINF:-1 tvg-id="DSportsUruguayPremium.uy@SD" tvg-logo="https://i.imgur.com/d2ZVpVo.png" group-title="Deportes Latinoamerica",DSports Uruguay Premium
 http://186.33.57.100:8000/play/a2o3/index.m3u8
 #EXTINF:-1 tvg-id="TigoSportsPlus.py@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Tigo_Sports_2025.png/960px-Tigo_Sports_2025.png" http-referrer="https://www.tigosports.com.py/" http-user-agent="Mozilla/5.0 (Windows NT 11.O; Win64; x64) AppleWebKit/537.36 (KHTML, like Geck0) Chrome/102.0.0.0 Safari/537.37" group-title="Deportes Latinoamerica",Tigo Sports+ (1280p)
@@ -116,7 +121,9 @@ http://186.33.57.100:8000/play/a2bk/index.m3u8
 #EXTINF:-1 tvg-id="AS3SportTV.ve@SD" tvg-logo="https://i.ibb.co/bRmGbsyV/A3-SPORTTV.jpg" group-title="Deportes Latinoamerica",AS3 Sport TV
 https://streamtv.as3sport.online:3394/hybrid/play.m3u8
 #EXTINF:-1 tvg-id="AztecaDeportesNetwork.mx@SD" tvg-logo="https://match-images.icdb.tv/5913207f2494844101287828e87625eb.jpg" group-title="Deportes Latinoamerica",Azteca Deportes Network
-http://38.194.226.190:8000/play/a02r/index.m3u8
+#ALETV-ALT-URL:http://38.194.226.190:8000/play/a02r/index.m3u8
+#ALETV-ALT-URL:https://live-manifest.production-public.tubi.io/live/6bf131c3-d664-424c-93c9-49188a788980/playlist.m3u8
+http://186.33.57.100:8000/play/a1x4/index.m3u8
 #EXTINF:-1 tvg-id="CanalShowsport.ar@SD" tvg-logo="https://i.imgur.com/0L9tW3Z.png" group-title="Deportes Latinoamerica",Canal Showsport
 https://livestream.lumpentv.com.ar/hls/lumpen.m3u8
 #EXTINF:-1 tvg-id="CDNDeportes.do@SD" tvg-logo="https://i.imgur.com/yU5LqTL.png" group-title="Deportes Latinoamerica",CDN Deportes
@@ -124,12 +131,14 @@ https://canalesdominicanos.live/s.php?c=036&f=stream.m3u8
 #EXTINF:-1 tvg-id="ColimdoTV.do@SD" tvg-logo="https://i.imgur.com/ZeUgLCa.png" group-title="Deportes Latinoamerica",Colimdo TV
 https://edge.livestreaminggroup.info/colimdotvlive/index.m3u8
 #EXTINF:-1 tvg-id="Combate.br@SD" tvg-logo="https://i.imgur.com/ZPYK5jr.png" group-title="Deportes Latinoamerica",Combate
+#ALETV-ALT-URL:http://143.14.134.107/167/index.m3u8
 https://stream.ads.ottera.tv/playlist.m3u8?network_id=960
 #EXTINF:-1 tvg-id="CRTV.cl@SD" tvg-logo="https://i2.paste.pics/bf68b159547597c39574aec9dd7c626a.png" group-title="Deportes Latinoamerica",CRTV (Chile)
 https://stmv2.voxtvhd.com.br/crtvchile/crtvchile/playlist.m3u8
 #EXTINF:-1 tvg-id="DTPlay.bo@SD" tvg-logo="https://i.imgur.com/2nVIjho.png" group-title="Deportes Latinoamerica",DT Play
 https://stmv1.deportetotal.com.bo/demo/demo/playlist.m3u8
 #EXTINF:-1 tvg-id="FOX.mx@HD" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/FOX_wordmark.svg/960px-FOX_wordmark.svg.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail" group-title="Deportes Latinoamerica",FOX
+#ALETV-ALT-URL:https://lilac19.pontiscloud.com/live/gt/FOX/index.m3u8
 http://186.33.57.100:8000/play/a1t9/index.m3u8
 #EXTINF:-1 tvg-id="FOXCentral.mx@Guatemala" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/FOX_wordmark.svg/960px-FOX_wordmark.svg.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail" group-title="Deportes Latinoamerica",FOX Central Guatemala
 #ALETV-ALT-URL:http://186.33.57.100:8000/play/a2r5/index.m3u8
@@ -148,7 +157,8 @@ http://200.115.120.1:8000/play/ca82266/index.m3u8
 #EXTINF:-1 tvg-id="SportsMaxNews.ve@SD" tvg-logo="https://i.imgur.com/IjN1Nhm.png" group-title="Deportes Latinoamerica",SportsMax News
 http://181.79.86.130:8000/play/a081/index.m3u8
 #EXTINF:-1 tvg-id="TUDN.mx@SD" tvg-logo="https://i.imgur.com/oT5CAvd.png" group-title="Deportes Latinoamerica",TUDN (Mexico)
-https://streaming.alwaysdata.net/tudn.php
+#ALETV-ALT-URL:https://streaming.alwaysdata.net/tudn.php
+https://streaming.onnethn.com/TUDN_HD/playlist.m3u8
 #EXTINF:-1 tvg-id="TurfMovil.cl@SD" tvg-logo="https://i.imgur.com/TwIe4lK.png" group-title="Deportes Latinoamerica",Turf Movil
 https://tvturf4.janus.cl/playlist/stream.m3u8?d=w&id=
 #EXTINF:-1 tvg-id="TVCuatro43.mx@SD" tvg-logo="https://i.imgur.com/Of044Jx.png" group-title="Deportes Latinoamerica",TV Cuatro 4.3
