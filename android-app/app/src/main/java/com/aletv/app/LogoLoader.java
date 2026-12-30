@@ -8,6 +8,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import java.io.InputStream;
+import java.io.BufferedInputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Locale;
@@ -15,10 +16,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public final class LogoLoader {
-    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(4);
+    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(2);
 
     private static final LruCache<String, Bitmap> CACHE =
-            new LruCache<String, Bitmap>(24 * 1024 * 1024) {
+            new LruCache<String, Bitmap>(4 * 1024 * 1024) {
                 @Override
                 protected int sizeOf(String key, Bitmap value) {
                     return value.getByteCount();
@@ -89,8 +90,19 @@ public final class LogoLoader {
                 return null;
             }
 
-            try (InputStream in = conn.getInputStream()) {
-                return BitmapFactory.decodeStream(in);
+            try (InputStream in = new BufferedInputStream(conn.getInputStream())) {
+                in.mark(128 * 1024);
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inJustDecodeBounds = true;
+                BitmapFactory.decodeStream(in, null, opts);
+                if (opts.outWidth <= 0 || opts.outHeight <= 0) return null;
+                in.reset();
+                opts.inJustDecodeBounds = false;
+                opts.inSampleSize = 1;
+                while (Math.max(opts.outWidth, opts.outHeight) / opts.inSampleSize > 384) {
+                    opts.inSampleSize *= 2;
+                }
+                return BitmapFactory.decodeStream(in, null, opts);
             }
         } catch (Exception ignored) {
             return null;

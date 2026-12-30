@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-IPTV curado v11: canales nacionales del Peru + Arequipa + deportes.
+IPTV curado v12: canales nacionales del Peru + Arequipa + deportes.
 
 Fuentes oficiales de iptv-org:
   Peru (fuente completa con todas las alternativas):
@@ -57,6 +57,8 @@ import concurrent.futures
 import csv
 import os
 import shutil
+import tempfile
+import time
 import subprocess
 import http.client
 import ipaddress
@@ -96,10 +98,6 @@ RECENTLY_VERIFIED = {
 
 # Informe descargable opcional del generador.
 SELECTION_REPORT = "source_selection_report.csv"
-BACKUPS_BY_KEY = {}
-BACKUP_DIRECTIVE = "#ALETV-ALT-URL:"
-MAX_BACKUPS = 3
-CHECK_AV = {"canaln.pe", "atvplus.pe", "l1.pe", "l1max.pe", "movistardeportes.pe"}
 EXTRA_COUNTRIES = ("br", "mx", "cl")
 
 # Esta URL de Canal N da imagen sin audio en Fire TV del usuario.
@@ -251,7 +249,7 @@ BLOCKED_MARKERS = (
 # de elegir una. Esto evita seleccionar una senal 1080p que ya no responde
 # solo porque tiene mayor resolucion declarada.
 PROBE_TIMEOUT = 12
-PROBE_WORKERS = 12
+PROBE_WORKERS = 7
 DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36"
@@ -578,46 +576,41 @@ def stream_request_headers(entry: Entry) -> dict[str, str]:
 
 
 def _fetch_piece(url: str, headers: dict[str, str], limit: int, timeout: int):
+    if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
+        raise ValueError("Solo se admite HTTP o HTTPS")
     request = urllib.request.Request(url, headers=headers, method="GET")
     with urllib.request.urlopen(request, timeout=timeout) as response:
         code = getattr(response, "status", 200) or 200
         return code, response.geturl(), response.read(limit)
 
 
-def _first_hls_uri(text: str, base: str, variant: bool) -> str | None:
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
-    if variant:
-        for index, line in enumerate(lines):
-            if line.startswith("#EXT-X-STREAM-INF"):
-                for nxt in lines[index + 1:]:
-                    if not nxt.startswith("#"):
-                        return urllib.parse.urljoin(base, nxt)
-        return None
-    # EXT-X-PART o EXT-X-MAP no sustituyen a un segmento real.
-    for line in lines:
-        if not line.startswith("#"):
-            return urllib.parse.urljoin(base, line)
-    return None
-
-
-def decode_sample(chunk: bytes) -> str:
-    """Mide una muestra MPEG-TS local. FFmpeg no abre direcciones externas."""
-    if not shutil.which("ffmpeg") or len(chunk) < 188 * 3:
+def decode_sample(chunk: bytes, audio: bytes = b"") -> str:
+    """Decodifica muestras locales, incluidas las de HLS con audio por separado."""
+    if len(chunk) < 564 or not shutil.which("ffmpeg"):
         return "sin_medicion"
     try:
-        result = subprocess.run([
-            "ffmpeg", "-hide_banner", "-nostats", "-protocol_whitelist", "pipe",
-            "-f", "mpegts", "-i", "pipe:0", "-map", "0:v:0", "-map", "0:a:0?",
-            "-threads", "1", "-t", "5", "-af", "volumedetect", "-f", "null", "-"
-        ], input=chunk, capture_output=True, timeout=12)
+        with tempfile.TemporaryDirectory() as folder:
+            args = ["ffmpeg", "-hide_banner", "-nostats", "-nostdin"]
+            for i, data in enumerate([chunk, audio] if audio else [chunk]):
+                path = os.path.join(folder, str(i))
+                with open(path, "wb") as stream:
+                    stream.write(data)
+                args += ["-protocol_whitelist", "file", "-format_whitelist", "mpegts,mov,aac,mp3",
+                         "-threads", "1", "-i", path]
+            result = subprocess.run(args + [
+                "-map", "0:v:0", "-map", "1:a:0?" if audio else "0:a:0?",
+                "-threads", "1", "-t", "4", "-af", "volumedetect", "-f", "null", "-"
+            ], capture_output=True, timeout=12)
         log = result.stderr.decode(errors="replace")
-        if result.returncode or not re.search(r"frame=\s*[1-9]", log):
-            return "sin_medicion"
+        frames = re.search(r"frame=\s*(\d+)", log)
+        if result.returncode or not frames or int(frames[1]) < 5:
+            return "sin_video_decodificable"
         codec = re.search(r"Audio: (\w+)", log)
         peak = re.search(r"max_volume: ([-.\d]+) dB", log)
+        samples = re.findall(r"n_samples: (\d+)", log)
         if not codec:
             return "sin_pista_en_muestra"
-        if not peak:
+        if not peak or not samples or int(samples[-1]) < 8000:
             return "sin_medicion"
         state = "con_sonido" if float(peak[1]) > -65 else "muestra_silenciosa"
         return state + "_" + codec[1]
@@ -625,40 +618,80 @@ def decode_sample(chunk: bytes) -> str:
         return "sin_medicion"
 
 
+def manifest(url, headers):
+    _, base, body = _fetch_piece(url, headers, 131072, PROBE_TIMEOUT)
+    text = body.decode("utf-8-sig", errors="replace").strip()
+    if not text.startswith("#EXTM3U"):
+        raise ValueError("No es HLS")
+    return base, [line.strip() for line in text.splitlines() if line.strip()]
+
+
+def hls_attribute(line, name):
+    match = re.search(r'(?:^|[:,])' + name + r'="([^"]+)"', line)
+    return match[1] if match else ""
+
+
+def segment_data(base, lines, offset, headers):
+    items = [x for x in lines if not x.startswith("#")]
+    if len(items) < offset or not any(x.startswith("#EXTINF:") for x in lines):
+        return b""
+    init = next((hls_attribute(x, "URI") for x in lines if x.startswith("#EXT-X-MAP:")), "")
+    def read(path, limit):
+        return _fetch_piece(urllib.parse.urljoin(base, path), headers, limit, PROBE_TIMEOUT)[2]
+    head = read(init, 400000) if init else b""
+    body = read(items[-offset], 4000000)
+    if body.lstrip().lower().startswith((b"<", b"{", b"#extm3u")):
+        return b""
+    return head + body
+
+
 def probe_stream(entry: Entry) -> tuple[bool, str]:
-    """Comprueba el HLS. Para las señales prioritarias decodifica un segmento."""
     headers = stream_request_headers(entry)
     url = entry.url
+    separate = None
     for _ in range(3):
-        _, base, body = _fetch_piece(url, headers, 65536, PROBE_TIMEOUT)
-        text = body.decode("utf-8-sig", errors="replace").strip()
-        if not text.startswith("#EXTM3U"):
-            return False, "sin_manifiesto"
-        if "#EXT-X-STREAM-INF" in text:
-            url = _first_hls_uri(text, base, variant=True)
-            if not url:
-                return False, "sin_variante"
-            continue
-        segments = [x.strip() for x in text.splitlines() if x.strip() and not x.startswith("#")]
-        if not segments or "#EXTINF:" not in text:
-            return False, "sin_segmento"
-        measure = entry.base_tvg_id in CHECK_AV
-        for item in reversed(segments[-2:]):
-            try:
-                _, _, data = _fetch_piece(urllib.parse.urljoin(base, item), headers,
-                                          4_000_000 if measure else 4096, PROBE_TIMEOUT)
-            except OSError:
-                continue
-            if len(data) < 188 or data.lstrip().lower().startswith((b"<", b"{", b"#extm3u")):
-                continue
-            if measure:
-                sound = decode_sample(data)
-                if sound.startswith("muestra_silenciosa") and item != segments[-2:][0]:
-                    continue
-                return True, sound
-            return True, "no_evaluado"
+        base, lines = manifest(url, headers)
+        variants = [(line, lines[i+1]) for i,line in enumerate(lines[:-1])
+                    if line.startswith("#EXT-X-STREAM-INF:") and not lines[i+1].startswith("#")]
+        if not variants:
+            break
+        # Una variante moderada evita medir solo la representación de mayor peso.
+        def distance(variant):
+            m = re.search(r"RESOLUTION=\d+x(\d+)", variant[0])
+            return abs(int(m[1])-720) if m else 1000
+        info, path = min(variants, key=distance)
+        url = urllib.parse.urljoin(base, path)
+        group = hls_attribute(info, "AUDIO")
+        tracks = [x for x in lines if x.startswith("#EXT-X-MEDIA:") and "TYPE=AUDIO" in x
+                  and group and hls_attribute(x,"GROUP-ID") == group and hls_attribute(x,"URI")]
+        if tracks:
+            track = max(tracks, key=lambda x: "DEFAULT=YES" in x)
+            separate = manifest(urllib.parse.urljoin(base, hls_attribute(track,"URI")), headers)
+    else:
         return False, "sin_segmento"
-    return False, "sin_segmento"
+
+    result = "sin_segmento"
+    for offset in (1, 2):
+        try:
+            data = segment_data(base, lines, offset, headers)
+            audio = segment_data(*separate, offset, headers) if separate else b""
+        except (OSError, http.client.HTTPException):
+            continue
+        if not data or (separate and not audio):
+            continue
+        result = decode_sample(data, audio)
+        if result.startswith("con_sonido_"):
+            return True, result
+    return False, result
+
+
+def timed_probe(entry):
+    start = time.monotonic()
+    try:
+        ok, audio = probe_stream(entry)
+    except (ValueError, OSError, EOFError, http.client.HTTPException) as exc:
+        ok, audio = False, "error_" + type(exc).__name__
+    return ok, audio, round(time.monotonic()-start, 2)
 
 
 def apparently_wrong_channel(entry: Entry) -> bool:
@@ -767,8 +800,7 @@ def choose_best(entries: list[Entry]) -> list[Entry]:
     for entry in entries:
         grouped.setdefault(canonical_key(entry), []).append(entry)
 
-    # Conservamos la anterior cuando ninguna alternativa se pudo verificar:
-    # 403 o timeout desde GitHub no significa que falle desde el Fire TV.
+    # La señal anterior solo desempata si vuelve a entregar video y audio.
     previous: dict[str, str] = {}
     if os.path.isfile(OUTPUT):
         try:
@@ -779,81 +811,59 @@ def choose_best(entries: list[Entry]) -> list[Entry]:
             print("Aviso: no se pudo leer playlist anterior:", exc)
 
     candidates_to_probe = {e.url: e for e in entries if not apparently_wrong_channel(e)}
-    health = {}
-    audio_health = {}
-    print(f"Verificando {len(candidates_to_probe)} fuentes...")
-    with concurrent.futures.ThreadPoolExecutor(max_workers=PROBE_WORKERS) as pool:
-        tasks = {pool.submit(probe_stream, e): url for url, e in candidates_to_probe.items()}
-        for future in concurrent.futures.as_completed(tasks):
-            url = tasks[future]
-            try:
-                health[url], audio_health[url] = future.result()
-            except (ValueError, OSError, EOFError, http.client.HTTPException) as exc:
-                health[url] = False
-                audio_health[url] = "error_" + type(exc).__name__
-
-    global BACKUPS_BY_KEY
-    BACKUPS_BY_KEY = {}
+    print(f"Verificando audio y video de {len(candidates_to_probe)} fuentes...")
+    workers = min(PROBE_WORKERS, max(2, (os.cpu_count() or 2) + 2))
+    results = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        def run(urls):
+            futures = {pool.submit(timed_probe, candidates_to_probe[url]): url for url in urls}
+            for future in concurrent.futures.as_completed(futures):
+                results[futures[future]] = future.result()
+        run(candidates_to_probe)
+        # Segundo intento si ninguna fuente del canal pasó la primera ronda.
+        retry = {e.url for rows in grouped.values()
+                 if not any(results.get(r.url, (False,))[0] for r in rows)
+                 for e in rows if e.url in candidates_to_probe}
+        run(retry)
     selection_rows: list[dict[str, str]] = []
     selected: list[Entry] = []
     for key, candidates in grouped.items():
         origins = set().union(*(entry.origins for entry in candidates))
-        eligible = [e for e in candidates if not apparently_wrong_channel(e)]
-        if not eligible:
-            continue
-        verified = [e for e in eligible if health.get(e.url) is True]
-        previous_url = previous.get(key, "")
+        verified = [e for e in candidates if not apparently_wrong_channel(e)
+                    and results[e.url][0] and results[e.url][1].startswith("con_sonido_")]
 
         def score(e: Entry) -> tuple:
-            audio = audio_health.get(e.url, "")
-            sound = 2 if audio.startswith("con_sonido_") else (
-                0 if audio.startswith(("muestra_silenciosa", "sin_pista")) else 1)
-            return (bool(health.get(e.url)), sound, audio == "con_sonido_aac",
+            _, audio, seconds = results[e.url]
+            # Evitar cambios diarios por diferencias pequeñas en la red del servidor.
+            return (seconds < 10, audio == "con_sonido_aac",
                     e.url not in REPORTED_SILENT_STREAMS.get(e.base_tvg_id, set()),
-                    e.url == previous_url, e.url == RECENTLY_VERIFIED.get(e.base_tvg_id),
-                    quality_score(e))
+                    seconds < 5, e.url == previous.get(key),
+                    e.url == RECENTLY_VERIFIED.get(e.base_tvg_id), quality_score(e), -seconds)
 
-        if verified:
-            chosen = max(verified, key=score)
-            reason = "segmento_ok_desde_github"
-        else:
-            previous_candidates = [e for e in eligible if e.url == previous_url]
-            if previous_candidates:
-                chosen = previous_candidates[0]
-                reason = "sin_fuente_verificada_conserva_anterior"
-            else:
-                chosen = max(eligible, key=quality_score)
-                reason = "sin_fuente_verificada_preferencia_estatica"
-
-        backups = []
-        seen_urls = {chosen.url}
-        for alt in sorted(eligible, key=score, reverse=True):
-            if alt.url not in seen_urls and len(backups) < MAX_BACKUPS:
-                backups.append(alt)
-                seen_urls.add(alt.url)
-        BACKUPS_BY_KEY[key] = backups
-
-        chosen.origins = origins
-        selected.append(chosen)
+        chosen = max(verified, key=score, default=None)
+        if chosen:
+            chosen.origins = origins
+            chosen.extra_lines = [line for line in chosen.extra_lines
+                                  if not line.startswith(("#ALETV-ALT-URL:", "#ALETV-AUDIO:"))]
+            chosen.extra_lines.append("#ALETV-AUDIO:" + results[chosen.url][1][len("con_sonido_"):])
+            selected.append(chosen)
         for entry in candidates:
-            status = (
-                "segmento_ok" if health.get(entry.url) is True else
-                "sin_segmento" if entry.url in health else "sin_prueba"
-            )
-            if apparently_wrong_channel(entry):
-                status = "identidad_dudosa"
+            ok, audio, seconds = results.get(entry.url, (False, "identidad_dudosa", 0))
+            status = "video_audio_ok" if ok else "sin_validar"
+            reason = "mejor_senal_con_audio" if chosen else "omitido_hasta_proxima_revision"
             selection_rows.append({
                 "canal": clean_visible_name(entry.display_name),
                 "grupo": group_of(entry),
                 "url": entry.url,
                 "resultado_github": status,
-                "audio_github": audio_health.get(entry.url, "no_evaluado"),
+                "audio_github": audio,
+                "segundos": seconds,
                 "seleccionada": "SI" if entry is chosen else "NO",
-                "criterio": reason if entry is chosen else "alternativa",
+                "criterio": reason if not chosen or entry is chosen else "descartada",
             })
 
     with open(SELECTION_REPORT, "w", encoding="utf-8-sig", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=["canal", "grupo", "url", "resultado_github", "audio_github", "seleccionada", "criterio"])
+        writer = csv.DictWriter(file, fieldnames=["canal", "grupo", "url", "resultado_github", "audio_github", "segundos", "seleccionada", "criterio"])
         writer.writeheader()
         writer.writerows(selection_rows)
     return selected
@@ -1002,8 +1012,6 @@ def main() -> None:
         # Emitir exactamente la fuente elegida, sin reemplazarla por una URL
         # fija al final. Las directivas HTTP del stream se conservan.
         output_lines.extend(smarters_extra_lines(entry))
-        for alternate in BACKUPS_BY_KEY.get(key, []):
-            output_lines.append(BACKUP_DIRECTIVE + alternate.url)
         output_lines.append(entry.url)
 
     # 1) America, Latina, ATV, Panamericana, TV Peru, L1, L1 Max, etc.
@@ -1022,7 +1030,7 @@ def main() -> None:
     for entry in groups["Deportes Espana"]:
         emit(entry)
 
-    if not emitted or not groups["TV Peru"]:
+    if len(emitted) < 10 or not groups["TV Peru"]:
         raise RuntimeError("Faltan los canales nacionales. Se conserva la lista anterior.")
     with open(OUTPUT, "w", encoding="utf-8", newline="\n") as file:
         file.write("\n".join(output_lines) + "\n")

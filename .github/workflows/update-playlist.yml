@@ -39,6 +39,23 @@ jobs:
         run: python -m unittest -v test_playlist
       - name: Generate playlist and source-selection report
         run: python generate_playlist.py
+      - name: Check one measured signal per channel
+        run: |
+          python - <<'PYTHON'
+          import csv
+          import generate_playlist as g
+          from pathlib import Path
+          playlist = Path(g.OUTPUT).read_text()
+          channels = g.parse_m3u(playlist, "verificacion")
+          assert "#ALETV-ALT-URL:" not in playlist
+          assert len(channels) == len({g.canonical_key(c) for c in channels}) >= 10
+          assert len(channels) == sum(line.startswith(("http://","https://")) for line in playlist.splitlines())
+          with open(g.SELECTION_REPORT, encoding="utf-8-sig") as f:
+              chosen = [r for r in csv.DictReader(f) if r["seleccionada"] == "SI"]
+          assert sorted(c.url for c in channels) == sorted(r["url"] for r in chosen)
+          assert all(r["audio_github"].startswith("con_sonido_") for r in chosen)
+          print(len(channels), "canales únicos con video y sonido")
+          PYTHON
       - name: Upload selection report
         if: always()
         uses: actions/upload-artifact@v4
