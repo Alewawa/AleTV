@@ -107,13 +107,13 @@ public final class MainActivity extends Activity implements ChannelAdapter.Liste
                 loadingPanel.setVisibility(View.GONE);
                 errorPanel.setVisibility(View.GONE);
 
+                selectGroup("");
                 if (!initialAutoLaunchHandled && tryOpenLastChannel()) {
                     initialAutoLaunchHandled = true;
                     return;
                 }
 
                 initialAutoLaunchHandled = true;
-                selectGroup("");
             }
 
             @Override

@@ -21,7 +21,7 @@ public final class PlaylistParser {
         String userAgent = "";
         String referer = "";
         String origin = "";
-        ArrayList<String> backups = new ArrayList<>();
+        String audioCodec = "";
 
         for (String raw : lines) {
             String line = raw.trim();
@@ -32,16 +32,12 @@ public final class PlaylistParser {
                 userAgent = "";
                 referer = "";
                 origin = "";
-                backups.clear();
+                audioCodec = "";
                 continue;
             }
 
-            if (extinf != null && line.startsWith("#ALETV-ALT-URL:")) {
-                String alternative = line.substring("#ALETV-ALT-URL:".length()).trim();
-                if ((alternative.startsWith("http://") || alternative.startsWith("https://"))
-                        && !backups.contains(alternative) && backups.size() < 3) {
-                    backups.add(alternative);
-                }
+            if (extinf != null && line.startsWith("#ALETV-AUDIO:")) {
+                audioCodec = line.substring("#ALETV-AUDIO:".length()).trim().toLowerCase(Locale.US);
                 continue;
             }
 
@@ -72,7 +68,7 @@ public final class PlaylistParser {
             }
 
             if (extinf != null && !line.startsWith("#")) {
-                Channel c = parseEntry(extinf, line, new ArrayList<>(backups), userAgent, referer, origin);
+                Channel c = parseEntry(extinf, line, audioCodec, userAgent, referer, origin);
                 if (c != null && !c.url.isEmpty()) {
                     channels.add(c);
                 }
@@ -80,7 +76,7 @@ public final class PlaylistParser {
                 userAgent = "";
                 referer = "";
                 origin = "";
-                backups.clear();
+                audioCodec = "";
             }
         }
 
@@ -90,7 +86,7 @@ public final class PlaylistParser {
     private static Channel parseEntry(
             String extinf,
             String url,
-            ArrayList<String> backups,
+            String audioCodec,
             String userAgent,
             String referer,
             String origin
@@ -104,7 +100,7 @@ public final class PlaylistParser {
         String logo = attr(header, "tvg-logo");
         name = cleanName(name);
 
-        return new Channel(id, name, group, url.trim(), logo, backups, userAgent, referer, origin);
+        return new Channel(id, name, group, url.trim(), logo, audioCodec, userAgent, referer, origin);
     }
 
     private static int metadataComma(String line) {

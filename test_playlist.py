@@ -24,14 +24,44 @@ class SignalTests(unittest.TestCase):
                        for url in [*data, 'up']]
             with patch.object(g, 'probe_stream', side_effect=lambda e: data[e.url]):
                 self.assertEqual([e.url for e in g.choose_best(entries)], ['up'])
-                self.assertEqual([e.url for e in g.BACKUPS_BY_KEY['id:canaln.pe']], ['silent','down'])
+                self.assertEqual(entries[2].extra_lines, ['#ALETV-AUDIO:mp2'])
                 data['silent'] = (True, 'con_sonido_aac')
                 self.assertEqual(g.choose_best(entries)[0].url, 'silent')
                 data['silent'] = (False, 'sin_segmento')
                 data['up'] = (False, 'sin_segmento')
                 with open(g.OUTPUT, 'w') as f:
                     f.write(entries[1].extinf+'\ndown\n')
-                self.assertEqual(g.choose_best(entries)[0].url, 'down')
+                self.assertEqual(g.choose_best(entries), [])
+
+    def test_single_signal_and_timeout(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(g, 'OUTPUT', d+'/prev'), \
+                patch.object(g, 'SELECTION_REPORT', d+'/report'):
+            entries = [g.Entry('#EXTINF:-1 tvg-id="Test.br@SD",Test',
+                               ['#ALETV-ALT-URL:http://example.org/stale'], url)
+                       for url in ['slow', 'fast', 'mute']]
+            results = {'slow': (True, 'con_sonido_aac', 14),
+                       'fast': (True, 'con_sonido_mp2', 2),
+                       'mute': (True, 'muestra_silenciosa_aac', 1)}
+            with patch.object(g, 'timed_probe', side_effect=lambda e: results[e.url]):
+                chosen = g.choose_best(entries)
+                self.assertEqual([e.url for e in chosen], ['fast'])
+                self.assertEqual(chosen[0].extra_lines, ['#ALETV-AUDIO:mp2'])
+
+    def test_second_attempt(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(g, 'OUTPUT', d+'/prev'), \
+                patch.object(g, 'SELECTION_REPORT', d+'/report'):
+            e = g.Entry('#EXTINF:-1 tvg-id="Test.pe@SD",Test', [], "url")
+            with patch.object(g, 'probe_stream', side_effect=[
+                    (False, 'sin_segmento'), (True, 'con_sonido_aac')]):
+                self.assertEqual(g.choose_best([e]), [e])
+
+    def test_silent_sample_retry(self):
+        e = g.Entry('#EXTINF:-1 tvg-id="Prueba.pe@SD",Prueba', [], "https://example.org/")
+        with patch.object(g, '_fetch_piece', side_effect=[
+                (200, e.url, b'#EXTM3U\n#EXTINF:3,\nx.ts\n#EXTINF:3,\ny.ts'),
+                (200, e.url, b'A'*1000), (200, e.url, b'B'*1000)]), \
+                patch.object(g, 'decode_sample', side_effect=['muestra_silenciosa_mp2', 'con_sonido_mp2']):
+            self.assertEqual(g.probe_stream(e), (True, 'con_sonido_mp2'))
 
     def test_wrong_backups(self):
         for channel, path in [('ATVPlus', 'ATV'), ('TVPeru', 'VIVA-TV')]:

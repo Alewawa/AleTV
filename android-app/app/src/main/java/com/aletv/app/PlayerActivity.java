@@ -17,7 +17,9 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import org.videolan.libvlc.LibVLC;
 import org.videolan.libvlc.Media;
-import org.videolan.libvlc.interfaces.IMedia;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import androidx.media3.exoplayer.DefaultLoadControl;
 import org.videolan.libvlc.MediaPlayer;
 import org.videolan.libvlc.util.VLCVideoLayout;
 
@@ -58,10 +60,17 @@ public final class PlayerActivity extends Activity {
     private boolean videoStarted;
     private long lastPosition;
     private long lastProgress;
-    private int lastPictures;
-    private static final long TIMEOUT_MS = 15000;
+    private long vlcTime;
+    private boolean pendingTune;
+    private boolean saved;
+    private final ExecutorService cleanup = Executors.newSingleThreadExecutor();
+    private Player.Listener listener;
+    private final Runnable tune = () -> {
+        pendingTune = false;
+        startPlayback();
+    };
+    private static final long TIMEOUT_MS = 12000;
     private final Runnable watchPlayback = this::checkPlayback;
-    private int sourceIndex = 0;
     private String activeUrl = "";
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -108,7 +117,6 @@ public final class PlayerActivity extends Activity {
 
         retry.setOnClickListener(v -> {
             alternateEngine = false;
-            sourceIndex = 0;
             errorPanel.setVisibility(View.GONE);
             startPlayback();
         });
@@ -149,14 +157,9 @@ public final class PlayerActivity extends Activity {
                 switchChannel(-1);
                 return true;
             }
-            // OK cambia a otra señal del mismo canal si existe.
             if ((key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER)
-                    && errorPanel != null && errorPanel.getVisibility() != View.VISIBLE
-                    && currentChannel != null && !currentChannel.backupUrls.isEmpty()) {
-                sourceIndex = (sourceIndex + 1) % (currentChannel.backupUrls.size() + 1);
-                alternateEngine = false;
-                showSourceOverlay();
-                startPlayback();
+                    && errorPanel.getVisibility() != View.VISIBLE && currentChannel != null) {
+                showChannelOverlay();
                 return true;
             }
         }
@@ -171,17 +174,21 @@ public final class PlayerActivity extends Activity {
         currentIndex = (currentIndex + delta + size) % size;
 
         alternateEngine = false;
-        sourceIndex = 0;
         errorPanel.setVisibility(View.GONE);
-        loadCurrentChannel();
+        // Actualizar el nombre de inmediato. Si llegan más pulsaciones,
+        // abrir únicamente el último canal elegido.
+        currentChannel = channels.get(currentIndex);
+        updateChannelOverlay();
+        pendingTune = true;
+        handler.removeCallbacks(tune);
+        handler.removeCallbacks(watchPlayback);
+        handler.postDelayed(tune, 220);
     }
 
     private void loadCurrentChannel() {
         if (channels == null || channels.isEmpty()) return;
 
         currentChannel = channels.get(currentIndex);
-        sourceIndex = 0;
-        LastChannelStore.save(this, currentChannel);
         updateChannelOverlay();
         startPlayback();
     }
@@ -194,9 +201,7 @@ public final class PlayerActivity extends Activity {
         );
         TextView hint = findViewById(R.id.channelHint);
         if (hint != null) {
-            hint.setText(currentChannel.backupUrls.isEmpty()
-                    ? "↑ siguiente    ↓ anterior"
-                    : "↑ siguiente    ↓ anterior    OK: otra señal");
+            hint.setText("↑ siguiente    ↓ anterior    Atrás para ver la guía");
         }
 
         LogoLoader.load(playerLogo, playerInitials, currentChannel);
@@ -205,6 +210,7 @@ public final class PlayerActivity extends Activity {
 
     private void showChannelOverlay() {
         handler.removeCallbacks(hideOverlayRunnable);
+        channelOverlay.animate().cancel();
         channelOverlay.setAlpha(1f);
         channelOverlay.setVisibility(View.VISIBLE);
         handler.postDelayed(hideOverlayRunnable, 4200);
@@ -221,47 +227,23 @@ public final class PlayerActivity extends Activity {
         );
     }
 
-    private void showSourceOverlay() {
-        if (currentChannel == null) return;
-        channelTitle.setText((currentIndex + 1) + " " + currentChannel.name
-                + "  (señal " + (sourceIndex + 1) + "/"
-                + (currentChannel.backupUrls.size() + 1) + ")");
-        showChannelOverlay();
-    }
-
-    private String sourceAt(int index) {
-        if (currentChannel == null) return "";
-        if (index == 0) return currentChannel.url;
-        int alt = index - 1;
-        if (alt >= 0 && alt < currentChannel.backupUrls.size()) {
-            return currentChannel.backupUrls.get(alt);
-        }
-        return "";
-    }
-
-    private boolean tryNextSource() {
-        String next = sourceAt(sourceIndex + 1);
-        if (next.isEmpty()) return false;
-        sourceIndex++;
-        alternateEngine = false;
-        errorPanel.setVisibility(View.GONE);
-        showSourceOverlay();
-        startPlayback();
-        return true;
-    }
-
-    // Ambas señales de Canal N y varias deportivas usan MPEG Layer II.
     private boolean preferVlc() {
+        // La lista informa el códec detectado. Con una lista antigua se conserva
+        // el tratamiento especial de los canales que suelen utilizar MP2.
+        String codec = currentChannel.audioCodec;
+        if (!codec.isEmpty()) return codec.equals("mp2") || codec.equals("mp1");
         String id = currentChannel.id.split("@", 2)[0].toLowerCase(java.util.Locale.ROOT);
         return id.equals("canaln.pe") || id.equals("l1.pe") || id.equals("l1max.pe")
-                || id.equals("movistardeportes.pe") || id.equals("atvplus.pe");
+                || id.equals("movistardeportes.pe");
     }
 
     private void failPlayback() {
+        if (pendingTune || isFinishing() || isDestroyed()) return;
         if (!alternateEngine) {
+            // Un solo intento con el otro decodificador, siempre con la misma URL.
             alternateEngine = true;
             startPlayback();
-        } else if (!tryNextSource()) {
+        } else {
             releasePlayer();
             showError("No se pudo reproducir " + currentChannel.name
                     + ".\nPulsa ↑ o ↓ para cambiar de canal.");
@@ -269,32 +251,20 @@ public final class PlayerActivity extends Activity {
     }
 
     private void checkPlayback() {
-        if (vlcPlayer == null && player == null) return;
+        if (pendingTune || (vlcPlayer == null && player == null)) return;
         long now = android.os.SystemClock.elapsedRealtime();
-        long position = player != null ? player.getCurrentPosition() : vlcPlayer.getTime();
-        boolean audio = player != null ? player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_AUDIO)
-                : vlcPlayer.getAudioTrack() >= 0;
-        // Algunas emisiones en directo carecen de reloj estable.
-        boolean picturesAdvanced = false;
-        if (vlcPlayer != null) {
-            IMedia media = vlcPlayer.getMedia();
-            if (media != null) {
-                try {
-                    IMedia.Stats stats = media.getStats();
-                    if (stats != null) {
-                        picturesAdvanced = stats.displayedPictures > lastPictures;
-                        lastPictures = stats.displayedPictures;
-                        if (picturesAdvanced) videoStarted = true;
-                        audio = audio || stats.playedAbuffers > 0;
-                    }
-                } finally {
-                    media.release();
-                }
-            }
-        }
-        boolean paused = player != null && !player.getPlayWhenReady();
-        if (paused || (videoStarted && audio && (picturesAdvanced || (position > 0 && position != lastPosition)))) {
+        // VLC comunica su reloj mediante eventos. Evitar consultas JNI síncronas.
+        long position = vlcPlayer != null ? vlcTime : player.getCurrentPosition();
+        boolean audio = vlcPlayer != null || player.getCurrentTracks().isTypeSelected(C.TRACK_TYPE_AUDIO);
+        boolean paused = vlcPlayer == null && !player.getPlayWhenReady();
+        if (paused) {
             lastProgress = now;
+        } else if (videoStarted && audio && position > 0 && position != lastPosition) {
+            lastProgress = now;
+            if (!saved) {
+                LastChannelStore.save(this, currentChannel);
+                saved = true;
+            }
         }
         lastPosition = position;
         if (now - lastProgress >= TIMEOUT_MS) {
@@ -310,9 +280,11 @@ public final class PlayerActivity extends Activity {
         vlcPlayer = playing;
         playing.attachViews(vlcView, null, false, false);
         playing.setEventListener(event -> {
-            if (vlcPlayer != playing) return;
+            if (vlcPlayer != playing || pendingTune) return;
             if (event.type == MediaPlayer.Event.Vout && event.getVoutCount() > 0) {
                 videoStarted = true;
+            } else if (event.type == MediaPlayer.Event.TimeChanged) {
+                vlcTime = event.getTimeChanged();
             } else if (event.type == MediaPlayer.Event.EncounteredError
                     || event.type == MediaPlayer.Event.EndReached) {
                 handler.post(() -> { if (vlcPlayer == playing) failPlayback(); });
@@ -336,20 +308,21 @@ public final class PlayerActivity extends Activity {
     }
 
     private void startPlayback() {
-        releasePlayer();
-
-        activeUrl = sourceAt(sourceIndex);
+        if (currentChannel == null) return;
+        boolean useVlc = preferVlc() != alternateEngine;
+        stopCurrent(useVlc);
+        activeUrl = currentChannel.url;
         if (activeUrl.isEmpty()) {
             showError("Este canal no tiene una URL valida.");
             return;
         }
 
-        boolean useVlc = preferVlc() != alternateEngine;
         playerView.setVisibility(useVlc ? View.GONE : View.VISIBLE);
         vlcView.setVisibility(useVlc ? View.VISIBLE : View.GONE);
         videoStarted = false;
         lastPosition = -1;
-        lastPictures = 0;
+        vlcTime = 0;
+        saved = false;
         lastProgress = android.os.SystemClock.elapsedRealtime();
         handler.postDelayed(watchPlayback, 1000);
         if (useVlc) {
@@ -364,11 +337,11 @@ public final class PlayerActivity extends Activity {
         DefaultHttpDataSource.Factory httpFactory =
                 new DefaultHttpDataSource.Factory()
                         .setAllowCrossProtocolRedirects(true)
-                        .setConnectTimeoutMs(12000)
-                        .setReadTimeoutMs(22000)
+                        .setConnectTimeoutMs(6500)
+                        .setReadTimeoutMs(9500)
                         .setUserAgent(
                                 currentChannel.userAgent.isEmpty()
-                                        ? "Mozilla/5.0 (Android TV; AleTV/1.5)"
+                                        ? "Mozilla/5.0 (Android TV; AleTV/1.6)"
                                         : currentChannel.userAgent
                         );
 
@@ -389,36 +362,37 @@ public final class PlayerActivity extends Activity {
         DefaultMediaSourceFactory mediaSourceFactory =
                 new DefaultMediaSourceFactory(dataSourceFactory);
 
-        player = new ExoPlayer.Builder(
-                    this,
-                    new DefaultRenderersFactory(this).setEnableDecoderFallback(true)
-                )
-                .setMediaSourceFactory(mediaSourceFactory)
-                .build();
-
-        playerView.setPlayer(player);
-        final ExoPlayer playing = player;
-
-        player.addListener(new Player.Listener() {
+        if (player == null) {
+            player = new ExoPlayer.Builder(this,
+                    new DefaultRenderersFactory(this).setEnableDecoderFallback(true))
+                    .setLoadControl(new DefaultLoadControl.Builder()
+                            .setBufferDurationsMs(5000, 16000, 1000, 2000)
+                            .setTargetBufferBytes(16 * 1024 * 1024)
+                            .build())
+                    .setReleaseTimeoutMs(600)
+                    .build();
+            playerView.setPlayer(player);
+        }
+        listener = new Player.Listener() {
             @Override
             public void onRenderedFirstFrame() {
-                if (player == playing) videoStarted = true;
+                if (listener == this && !pendingTune) videoStarted = true;
             }
 
             @Override
             public void onPlaybackStateChanged(int state) {
                 if (state == Player.STATE_ENDED) {
-                    handler.post(() -> { if (player == playing) failPlayback(); });
+                    handler.post(() -> { if (listener == this && !pendingTune) failPlayback(); });
                 }
             }
 
             @Override
             public void onPlayerError(PlaybackException error) {
-                handler.post(() -> { if (player == playing) failPlayback(); });
+                handler.post(() -> { if (listener == this && !pendingTune) failPlayback(); });
             }
-        });
-
-        player.setMediaItem(MediaItem.fromUri(activeUrl));
+        };
+        player.addListener(listener);
+        player.setMediaSource(mediaSourceFactory.createMediaSource(MediaItem.fromUri(activeUrl)));
         player.prepare();
         player.setPlayWhenReady(true);
     }
@@ -460,26 +434,45 @@ public final class PlayerActivity extends Activity {
     }
 
     private void releasePlayer() {
+        handler.removeCallbacks(tune);
+        pendingTune = false;
+        stopCurrent(true);
+    }
+
+    private void stopCurrent(boolean releaseExo) {
         handler.removeCallbacks(watchPlayback);
         if (vlcPlayer != null) {
             MediaPlayer previous = vlcPlayer;
             vlcPlayer = null;
             previous.setEventListener(null);
             previous.detachViews();
-            previous.stop();
-            previous.release();
+            // Desvincular la vista en el hilo principal y cerrar la red fuera de él.
+            cleanup.execute(() -> {
+                try {
+                    previous.stop();
+                } finally {
+                    previous.release();
+                }
+            });
         }
         if (player != null) {
-            playerView.setPlayer(null);
-            player.release();
-            player = null;
+            if (listener != null) player.removeListener(listener);
+            listener = null;
+            if (releaseExo) {
+                playerView.setPlayer(null);
+                player.release();
+                player = null;
+            } else {
+                player.stop();
+                player.clearMediaItems();
+            }
         }
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        resumePlayback = player != null || vlcPlayer != null;
+        resumePlayback = pendingTune || player != null || vlcPlayer != null;
         releasePlayer();
     }
 
@@ -488,9 +481,10 @@ public final class PlayerActivity extends Activity {
         handler.removeCallbacksAndMessages(null);
         releasePlayer();
         if (vlc != null) {
-            vlc.release();
+            cleanup.execute(vlc::release);
             vlc = null;
         }
+        cleanup.shutdown();
         super.onDestroy();
     }
 }

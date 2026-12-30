@@ -31,6 +31,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Test single signal and legacy playlists
+        working-directory: android-app
+        run: |
+          sources=app/src/main/java/com/aletv/app
+          javac -d "$RUNNER_TEMP" "$sources/Channel.java" "$sources/PlaylistParser.java" SingleSignalTest.java
+          java -cp "$RUNNER_TEMP" com.aletv.app.SingleSignalTest
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
@@ -75,20 +81,20 @@ jobs:
         shell: bash
         run: |
           mkdir -p apk
-          cp android-app/app/build/outputs/apk/debug/app-debug.apk apk/AleTV-v1.5.apk
-          ls -lh apk/AleTV-v1.5.apk
-          unzip -tq apk/AleTV-v1.5.apk
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk apk/AleTV-v1.6.apk
+          ls -lh apk/AleTV-v1.6.apk
+          unzip -tq apk/AleTV-v1.6.apk
           for abi in arm64-v8a armeabi-v7a; do
-            unzip -Z1 apk/AleTV-v1.5.apk | grep -Fx "lib/$abi/libvlc.so"
-            unzip -Z1 apk/AleTV-v1.5.apk | grep -Fx "lib/$abi/libvlcjni.so"
+            unzip -Z1 apk/AleTV-v1.6.apk | grep -Fx "lib/$abi/libvlc.so"
+            unzip -Z1 apk/AleTV-v1.6.apk | grep -Fx "lib/$abi/libvlcjni.so"
           done
 
       - name: Upload APK artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: AleTV-v1.5-FireTV
-          path: apk/AleTV-v1.5.apk
+          name: AleTV-v1.6-FireTV
+          path: apk/AleTV-v1.6.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -98,11 +104,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apk/AleTV-v1.5.apk
+          git add apk/AleTV-v1.6.apk
           if git diff --cached --quiet; then
             echo "APK unchanged."
           else
-            git commit -m "Build AleTV v1.5 APK"
+            git commit -m "Build AleTV v1.6 APK"
             git pull --rebase origin main
             git push
           fi
