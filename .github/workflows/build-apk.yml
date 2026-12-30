@@ -81,20 +81,22 @@ jobs:
         shell: bash
         run: |
           mkdir -p apk
-          cp android-app/app/build/outputs/apk/debug/app-debug.apk apk/AleTV-v1.6.apk
-          ls -lh apk/AleTV-v1.6.apk
-          unzip -tq apk/AleTV-v1.6.apk
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk apk/AleTV-v1.7.apk
+          ls -lh apk/AleTV-v1.7.apk
+          unzip -tq apk/AleTV-v1.7.apk
           for abi in arm64-v8a armeabi-v7a; do
-            unzip -Z1 apk/AleTV-v1.6.apk | grep -Fx "lib/$abi/libvlc.so"
-            unzip -Z1 apk/AleTV-v1.6.apk | grep -Fx "lib/$abi/libvlcjni.so"
+            unzip -Z1 apk/AleTV-v1.7.apk | grep -Fx "lib/$abi/libffmpegJNI.so"
           done
+          if unzip -Z1 apk/AleTV-v1.7.apk | grep -E 'libvlc|assets/samples/'; then
+            exit 1
+          fi
 
       - name: Upload APK artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: AleTV-v1.6-FireTV
-          path: apk/AleTV-v1.6.apk
+          name: AleTV-v1.7-FireTV
+          path: apk/AleTV-v1.7.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -104,11 +106,59 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apk/AleTV-v1.6.apk
+          git add apk/AleTV-v1.7.apk
           if git diff --cached --quiet; then
             echo "APK unchanged."
           else
-            git commit -m "Build AleTV v1.6 APK"
+            git commit -m "Build AleTV v1.7 APK"
             git pull --rebase origin main
             git push
           fi
+
+
+  playback:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.13'
+          cache-provider: basic
+      - name: Prepare emulator and local HLS samples
+        working-directory: android-app
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          if [ -e /dev/kvm ]; then sudo chown "$(id -u)" /dev/kvm; fi
+          bash test-streams.sh
+      - name: Test MP2, AAC, channel changes and background on Android
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 33
+          arch: x86_64
+          disable-animations: true
+          working-directory: android-app
+          script: gradle -PemulatorTest :app:connectedDebugAndroidTest --no-daemon
+      - name: Collect emulator test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AleTV-playback-tests
+          path: |
+            android-app/app/build/reports/androidTests/
+            android-app/app/build/outputs/androidTest-results/
+          if-no-files-found: warn
+          retention-days: 7

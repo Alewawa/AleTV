@@ -10,10 +10,17 @@ android {
         applicationId "com.aletv.app"
         minSdk 23
         targetSdk 35
-        versionCode 7
-        versionName "1.6"
+        versionCode 8
+        versionName "1.7"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // Fire TV de 32 y 64 bits.
-        ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
+        ndk {
+            if (project.hasProperty('emulatorTest')) {
+                abiFilters 'x86_64'
+            } else {
+                abiFilters 'armeabi-v7a', 'arm64-v8a'
+            }
+        }
     }
 
     packaging {
@@ -38,7 +45,11 @@ android {
 }
 
 dependencies {
-    implementation 'org.videolan.android:libvlc-all:3.7.0'
+    // Extensión de audio con soporte para Fire OS desde API 23.
+    implementation 'org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:core:1.6.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
 
     def media3_version = "1.11.1"
