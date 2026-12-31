@@ -4,7 +4,7 @@
 http://190.93.224.42/AMERICA-TV/index.m3u8
 #EXTINF:-1 tvg-id="Latina.pe@SD" group-title="TV Peru",Latina
 #ALETV-AUDIO:aac
-https://redirector.rudo.video/hls-video/567ffde3fa319fadf3419efda25619456231dfea/latina/latina.smil/playlist.m3u8
+http://190.93.224.42/LATINA/index.m3u8
 #EXTINF:-1 tvg-id="ATV.pe@SD" group-title="TV Peru",ATV
 #ALETV-AUDIO:aac
 http://190.93.224.42/ATV/index.m3u8
@@ -25,7 +25,7 @@ http://190.93.224.42/LIGA-1-MAX/index.m3u8
 http://186.33.57.100:8000/play/a2m7/index.m3u8
 #EXTINF:-1 tvg-id="CanalN.pe@SD" group-title="TV Peru",Canal N
 #ALETV-AUDIO:mp2
-http://190.108.91.206:9050/play/a0bd/index.m3u8
+http://38.250.174.39:8199/play/a03o/index.m3u8
 #EXTINF:-1 tvg-id="ATVPlus.pe@SD" group-title="TV Peru",ATV+
 #ALETV-AUDIO:aac
 http://190.93.224.42/ATV-PLUS/index.m3u8
@@ -68,6 +68,9 @@ http://190.93.224.42/ATV-SUR/index.m3u8
 #EXTINF:-1 tvg-id="VisionSur.pe@SD" tvg-logo="https://i.imgur.com/AbZYWEQ.png" group-title="TV Arequipa",Vision Sur
 #ALETV-AUDIO:aac
 https://live-evg8.tv360.bitel.com.pe/bitel/visionsur/playlist.m3u8
+#EXTINF:-1 tvg-id="TyCSports.ar@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/TyC_Sports_logo.svg/960px-TyC_Sports_logo.svg.png" group-title="Deportes Latinoamerica",TyC Sports
+#ALETV-AUDIO:aac
+https://amg26268-amg26268c14-freelivesports-emea-10267.playouts.now.amagi.tv/ts-us-e2-n2/playlist/amg26268-sportsstudio-tycsports-freelivesportsemea/playlist.m3u8
 #EXTINF:-1 tvg-id="ClaroSports.mx@SD" tvg-logo="https://i.imgur.com/n0kd17r.png" group-title="Deportes Latinoamerica",Claro Sports
 #ALETV-AUDIO:aac
 http://45.171.64.30:6060/play/a00w/index.m3u8
@@ -143,9 +146,6 @@ https://streaming.onnethn.com/TUDN_HD/playlist.m3u8
 #EXTINF:-1 tvg-id="TurfMovil.cl@SD" tvg-logo="https://i.imgur.com/TwIe4lK.png" group-title="Deportes Latinoamerica",Turf Movil
 #ALETV-AUDIO:aac
 https://tvturf4.janus.cl/playlist/stream.m3u8?d=w&id=
-#EXTINF:-1 tvg-id="VTVPlus.uy@SD" tvg-logo="https://i.imgur.com/nlHDv90.png" group-title="Deportes Latinoamerica",VTV Plus
-#ALETV-AUDIO:aac
-http://186.33.57.100:8000/play/a1st/index.m3u8
 #EXTINF:-1 tvg-id="WinPlusFutbol.co@SD" tvg-logo="https://i.imgur.com/0UN87vB.png" group-title="Deportes Latinoamerica",Win+ Futbol
 #ALETV-AUDIO:mp2
 http://190.61.42.218:9000/play/a01s/index.m3u8
