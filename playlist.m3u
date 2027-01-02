@@ -86,9 +86,6 @@ http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/116.m3u8
 #EXTINF:-1 tvg-id="TNTSportsPremium.cl@HD" tvg-logo="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/TNT_Sports_Premium_%28Argentina%29.png/960px-TNT_Sports_Premium_%28Argentina%29.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=thumbnail" group-title="Deportes Latinoamerica",TNT Sports Premium HD
 #ALETV-AUDIO:mp2
 https://streaming.onnethn.com/TNT_SPORTS/index.m3u8
-#EXTINF:-1 tvg-id="BandSports.br@SD" tvg-logo="https://i.imgur.com/EuPvzJe.png" group-title="Deportes Latinoamerica",Band Sports
-#ALETV-AUDIO:aac
-http://170.83.16.50/BAND_SPORTS/index.m3u8
 #EXTINF:-1 tvg-id="DSportsUruguayPremium.uy@SD" tvg-logo="https://i.imgur.com/d2ZVpVo.png" group-title="Deportes Latinoamerica",DSports Uruguay Premium
 #ALETV-AUDIO:aac
 http://186.33.57.100:8000/play/a2o3/index.m3u8
@@ -143,6 +140,9 @@ https://streaming.onnethn.com/TUDN_HD/playlist.m3u8
 #EXTINF:-1 tvg-id="TurfMovil.cl@SD" tvg-logo="https://i.imgur.com/TwIe4lK.png" group-title="Deportes Latinoamerica",Turf Movil
 #ALETV-AUDIO:aac
 https://tvturf4.janus.cl/playlist/stream.m3u8?d=w&id=
+#EXTINF:-1 tvg-id="VTVPlus.uy@SD" tvg-logo="https://i.imgur.com/nlHDv90.png" group-title="Deportes Latinoamerica",VTV Plus
+#ALETV-AUDIO:aac
+http://186.33.57.100:8000/play/a1st/index.m3u8
 #EXTINF:-1 tvg-id="WinPlusFutbol.co@SD" tvg-logo="https://i.imgur.com/0UN87vB.png" group-title="Deportes Latinoamerica",Win+ Futbol
 #ALETV-AUDIO:mp2
 http://190.61.42.218:9000/play/a01s/index.m3u8
